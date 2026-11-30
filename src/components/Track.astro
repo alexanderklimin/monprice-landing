@@ -32,7 +32,9 @@ const cfg = { APP_STORE, GOOGLE_PLAY, LINKS: APPHUD_LINKS[variant], META_PIXEL_I
     function storeUrl(o) {
       var link = cfg.LINKS[o];
       if (!link) return o === 'android' ? cfg.GOOGLE_PLAY : cfg.APP_STORE;
-      return location.search ? link + (link.indexOf('?') < 0 ? '?' : '&') + location.search.slice(1) : link;
+      var p = new URLSearchParams(location.search);
+      p.set('lp', cfg.variant); p.set('lp_lang', cfg.lang); if (o) p.set('os', o); p.delete('v');
+      return link + (link.indexOf('?') < 0 ? '?' : '&') + p.toString();
     }
     // Buttons: [data-store] = auto (by os), [data-store=ios|android] = fixed badge; with a known os, hide the other badge.
     document.querySelectorAll('[data-store]').forEach(function (a) {
@@ -58,10 +60,13 @@ const cfg = { APP_STORE, GOOGLE_PLAY, LINKS: APPHUD_LINKS[variant], META_PIXEL_I
         window.fbq('init', cfg.META_PIXEL_ID);
         window.fbq('track', 'PageView');
       }
-      if (cfg.APPHUD_PIXEL_ID && !window.aph) {
-        var s = document.createElement('script'); s.async = true; s.src = 'https://static.apphud.com/pixel.js';
-        s.onload = function () { if (window.aph) window.aph('init', cfg.APPHUD_PIXEL_ID); };
-        document.body.appendChild(s);
+      if (cfg.APPHUD_PIXEL_ID && !window.aph) { // Apphud's own loader snippet (queue stub + async pixel.js), after the Meta Pixel
+        (function (a, p, _p, h, u, d, y) {
+          u = a.aph = function () { u.callMethod ? u.callMethod.apply(u, arguments) : u.queue.push(arguments); };
+          u.loaded = 1; u.version = '1.0'; u.queue = [];
+          d = p.createElement(_p); y = p.getElementsByTagName(_p)[0]; d.async = 1; d.src = h; y.parentNode.insertBefore(d, y);
+        })(window, document, 'script', 'https://static.apphud.com/pixel.js');
+        window.aph('init', cfg.APPHUD_PIXEL_ID);
       }
     }
     if (!cfg.needConsent) { loadPixels(); return; }
