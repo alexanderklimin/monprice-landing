@@ -1,0 +1,10 @@
+{
+  // Static site on Cloudflare Workers (static assets). Build: npm run build → dist/
+  // Before launch: workers_dev true. At launch: routes [{pattern: "go.monprice.app", custom_domain: true}], workers_dev false.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "monprice-landing",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  "workers_dev": true,
+  "preview_urls": false
+}
