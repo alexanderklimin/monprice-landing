@@ -1,6 +1,6 @@
 {
   // Static site on Cloudflare Workers (static assets). Build: npm run build → dist/
-  // Before launch: workers_dev true. At launch: routes [{pattern: "go.monprice.app", custom_domain: true}], workers_dev false.
+  // Live on go.monprice.app since 2026-11-30 (user: "делаем go."). workers_dev kept on as a fallback preview URL.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "monprice-landing",
   "compatibility_date": "2026-11-01",
@@ -9,6 +9,7 @@
   // Own analytics: Workers Analytics Engine dataset (created on first write).
   // Enable after Analytics Engine is turned on in the Cloudflare account (the deploy fails without it):
   // "analytics_engine_datasets": [{ "binding": "LP", "dataset": "monprice_lp" }],
+  "routes": [{ "pattern": "go.monprice.app", "custom_domain": true }],
   "workers_dev": true,
   "preview_urls": false
 }
