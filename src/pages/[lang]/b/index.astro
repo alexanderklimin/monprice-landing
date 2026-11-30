@@ -1,0 +1,108 @@
+---
+// Variant B: brand style of monprice.app (Inter, #C21739, laurel rating, official store badges, social proof).
+import { LANGS, T, TB, REVIEWERS } from '../../../i18n/strings.js';
+import { APP_STORE, GOOGLE_PLAY, APPHUD_LINK_B, APPHUD_PIXEL_HTML } from '../../../config.js';
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const { lang } = Astro.params;
+const a = T[lang];
+const t = TB[lang];
+---
+<!doctype html>
+<html lang={a.htmlLang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#FCFCFC" />
+  <title>{a.title}</title>
+  <link rel="icon" href="/media/icon.png" />
+  <link rel="preload" as="font" type="font/woff2" href="/media/b/inter.woff2" crossorigin />
+  <link rel="preload" as="image" href={`/media/scan_${lang}.jpg`} />
+  <style>
+    @font-face { font-family:"Inter Variable"; src:url(/media/b/inter.woff2) format("woff2"); font-weight:100 900; font-display:swap; }
+    :root { --red:#C21739; --ink:#333; --mute:#666; --bg:#FCFCFC; --line:#ececec; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; background:var(--bg); color:var(--ink); font-family:"Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width:460px; margin:0 auto; padding:14px 20px calc(120px + env(safe-area-inset-bottom)); text-align:center; }
+    header { display:flex; align-items:center; gap:10px; justify-content:flex-start; }
+    header img { width:34px; height:34px; border-radius:8px; }
+    header b { font-size:19px; font-weight:700; letter-spacing:-.3px; }
+    .pill { display:inline-block; margin:22px 0 12px; padding:6px 12px; border:1px solid var(--line); border-radius:999px;
+      font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; background:#fff; }
+    h1 { font-size:31px; line-height:1.12; margin:0; font-weight:800; letter-spacing:-.8px; }
+    .tag { color:var(--red); font-size:26px; font-weight:800; letter-spacing:-.6px; margin:6px 0 12px; line-height:1.15; }
+    .sub { font-size:16px; color:var(--mute); line-height:1.45; margin:0 0 16px; }
+    .laurel { position:relative; width:152px; height:56px; margin:0 auto 4px; }
+    .laurel img { width:152px; height:56px; }
+    .laurel b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:800; padding-bottom:12px; }
+    .revcount { font-size:13px; color:var(--mute); margin:0 0 16px; font-weight:600; }
+    .phone { width:68%; max-width:280px; margin:0 auto 20px; aspect-ratio:9/16; border-radius:30px; overflow:hidden;
+      background:#000; border:8px solid #1b1b1b; box-shadow:0 20px 44px rgba(0,0,0,.16); }
+    .phone video { width:100%; height:100%; object-fit:cover; display:block; }
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 22px; text-align:left; }
+    .stat { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; }
+    .stat b { display:block; font-size:22px; font-weight:800; letter-spacing:-.5px; }
+    .stat span { font-size:13px; color:var(--mute); }
+    h2 { font-size:20px; margin:0 0 12px; font-weight:800; letter-spacing:-.4px; }
+    .rev { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin:0 0 10px; text-align:left; }
+    .rev .who { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+    .rev .who img.av { width:32px; height:32px; border-radius:50%; }
+    .rev .who b { font-size:14px; }
+    .rev .who img.st { width:66px; height:12px; margin-left:auto; }
+    .rev p { margin:0; font-size:14px; line-height:1.45; }
+    .rev small { display:block; color:#999; font-size:11px; margin-top:6px; }
+    .bar { position:fixed; left:0; right:0; bottom:0; background:rgba(252,252,252,.96); backdrop-filter:blur(6px);
+      padding:12px 20px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); text-align:center; }
+    .badges { display:flex; gap:10px; justify-content:center; }
+    .badges a { display:block; }
+    .badges img { height:54px; width:auto; display:block; }
+    .one .badges img { height:62px; }
+    .free { color:var(--mute); font-size:12px; margin:6px 0 0; }
+  </style>
+  <Fragment set:html={APPHUD_PIXEL_HTML} />
+</head>
+<body>
+  <main>
+    <header><img src="/media/icon.png" alt="" width="34" height="34" /><b>MonPrice</b></header>
+    <div class="pill">{t.pill}</div>
+    <h1>{t.h1}</h1>
+    <p class="tag">{t.tag}</p>
+    <p class="sub">{t.sub}</p>
+    <div class="laurel"><img src="/media/b/rating.svg" alt="4.9 / 5" width="152" height="56" /></div>
+    <p class="revcount">{t.reviews}</p>
+    <div class="phone">
+      <video src={`/media/scan_${lang}.mp4`} poster={`/media/scan_${lang}.jpg`} autoplay muted loop playsinline preload="metadata"></video>
+    </div>
+    <div class="stats">{t.stats.map(([n, l]) => <div class="stat"><b>{n}</b><span>{l}</span></div>)}</div>
+    <h2>{t.revTitle}</h2>
+    {REVIEWERS.map(([name, img], i) => (
+      <div class="rev">
+        <div class="who"><img class="av" src={img} alt="" width="32" height="32" loading="lazy" /><b>{name}</b><img class="st" src="/media/b/stars.svg" alt="5/5" width="66" height="12" loading="lazy" /></div>
+        <p>{t.r[i]}</p>
+        {t.translated && <small>{t.translated}</small>}
+      </div>
+    ))}
+  </main>
+  <div class="bar" id="bar">
+    <div class="badges">
+      <a id="ios" href={APPHUD_LINK_B || APP_STORE} rel="nofollow"><img src="/media/b/app-store.webp" alt="App Store" height="54" /></a>
+      <a id="android" href={APPHUD_LINK_B || GOOGLE_PLAY} rel="nofollow"><img src="/media/b/google-play.webp" alt="Google Play" height="54" /></a>
+    </div>
+    <p class="free">{t.free}</p>
+  </div>
+  <script is:inline define:vars={{ APPHUD_LINK_B }}>
+    // On a phone show only its store badge (bigger). With an Apphud Deeplink, both badges use it and pass the ad's query params on.
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var android = /Android/i.test(ua);
+    if (ios) document.getElementById('android').remove();
+    if (android) document.getElementById('ios').remove();
+    if (ios || android) document.getElementById('bar').classList.add('one');
+    if (APPHUD_LINK_B && location.search) {
+      document.querySelectorAll('.badges a').forEach(function (el) {
+        el.href = APPHUD_LINK_B + (APPHUD_LINK_B.indexOf('?') < 0 ? '?' : '&') + location.search.slice(1);
+      });
+    }
+  </script>
+</body>
+</html>
