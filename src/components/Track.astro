@@ -1,0 +1,75 @@
+---
+// Store buttons + tracking, shared by both variants.
+// - Store link: ?os=ios|android from the ad wins, else the device. Apphud Deeplink (per variant and OS) if set, else the store.
+// - Meta Pixel (PageView + custom StoreClick) and Apphud Pixel; for CONSENT_LANGS only after "Accept" (stored in localStorage).
+// - Own analytics: page views are logged by the worker; store clicks are sent here with sendBeacon to /t.
+import { APP_STORE, GOOGLE_PLAY, APPHUD_LINKS, META_PIXEL_ID, APPHUD_PIXEL_ID, CONSENT_LANGS, PRIVACY_URL } from '../config.js';
+const { lang, variant } = Astro.props;
+const needConsent = CONSENT_LANGS.includes(lang);
+const CB = {
+  de: ['Wir nutzen Cookies (Meta Pixel), um unsere Werbung zu messen.', 'Datenschutz', 'Ablehnen', 'Akzeptieren'],
+  es: ['Usamos cookies (Meta Pixel) para medir nuestra publicidad.', 'Privacidad', 'Rechazar', 'Aceptar'],
+  pt: ['Usamos cookies (Meta Pixel) para medir nossa publicidade.', 'Privacidade', 'Recusar', 'Aceitar'],
+  en: ['We use cookies (Meta Pixel) to measure our ads.', 'Privacy', 'Decline', 'Accept'],
+}[lang];
+const cfg = { APP_STORE, GOOGLE_PLAY, LINKS: APPHUD_LINKS[variant], META_PIXEL_ID, APPHUD_PIXEL_ID, needConsent, lang, variant };
+---
+{needConsent && (
+  <div id="consent" hidden style="position:fixed;left:12px;right:12px;bottom:calc(130px + env(safe-area-inset-bottom));z-index:9;background:#fff;border:1px solid #e5e5e5;border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.12);font-size:13px;line-height:1.4;text-align:left">
+    {CB[0]} <a href={PRIVACY_URL} target="_blank" rel="noopener" style="color:inherit">{CB[1]}</a>
+    <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
+      <button id="c-no" type="button" style="border:1px solid #ddd;background:#fff;border-radius:10px;padding:8px 14px;font:inherit">{CB[2]}</button>
+      <button id="c-yes" type="button" style="border:0;background:#111;color:#fff;border-radius:10px;padding:8px 14px;font:inherit;font-weight:600">{CB[3]}</button>
+    </div>
+  </div>
+)}
+<script is:inline define:vars={{ cfg }}>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var ua = navigator.userAgent || '';
+    var dev = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : /Android/i.test(ua) ? 'android' : '';
+    var os = q.get('os') === 'ios' || q.get('os') === 'android' ? q.get('os') : dev;
+    function storeUrl(o) {
+      var link = cfg.LINKS[o];
+      if (!link) return o === 'android' ? cfg.GOOGLE_PLAY : cfg.APP_STORE;
+      return location.search ? link + (link.indexOf('?') < 0 ? '?' : '&') + location.search.slice(1) : link;
+    }
+    // Buttons: [data-store] = auto (by os), [data-store=ios|android] = fixed badge; with a known os, hide the other badge.
+    document.querySelectorAll('[data-store]').forEach(function (a) {
+      var o = a.getAttribute('data-store') || os || 'ios';
+      if (os && a.getAttribute('data-store') && a.getAttribute('data-store') !== os) { a.remove(); return; }
+      a.href = storeUrl(o);
+      a.addEventListener('click', function (e) {
+        var body = JSON.stringify({ e: 'click', lang: cfg.lang, v: cfg.variant, os: o, dev: dev, qs: location.search.slice(1) });
+        try { navigator.sendBeacon('/t', body); } catch (_) {}
+        if (window.fbq) {
+          window.fbq('trackCustom', 'StoreClick', { variant: cfg.variant, lang: cfg.lang, store: o });
+          e.preventDefault(); var href = a.href; setTimeout(function () { location.href = href; }, 250);
+        }
+      });
+    });
+    if (os && document.getElementById('bar')) document.getElementById('bar').classList.add('one');
+    // Pixels
+    function loadPixels() {
+      if (cfg.META_PIXEL_ID && !window.fbq) {
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
+        s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        window.fbq('init', cfg.META_PIXEL_ID);
+        window.fbq('track', 'PageView');
+      }
+      if (cfg.APPHUD_PIXEL_ID && !window.aph) {
+        var s = document.createElement('script'); s.async = true; s.src = 'https://static.apphud.com/pixel.js';
+        s.onload = function () { if (window.aph) window.aph('init', cfg.APPHUD_PIXEL_ID); };
+        document.body.appendChild(s);
+      }
+    }
+    if (!cfg.needConsent) { loadPixels(); return; }
+    var c = null; try { c = localStorage.getItem('mp_consent'); } catch (_) {}
+    if (c === 'yes') { loadPixels(); return; }
+    if (c === 'no') return;
+    var box = document.getElementById('consent'); box.hidden = false;
+    document.getElementById('c-yes').onclick = function () { try { localStorage.setItem('mp_consent', 'yes'); } catch (_) {} box.remove(); loadPixels(); };
+    document.getElementById('c-no').onclick = function () { try { localStorage.setItem('mp_consent', 'no'); } catch (_) {} box.remove(); };
+  })();
+</script>

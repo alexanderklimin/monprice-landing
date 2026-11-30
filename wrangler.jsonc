@@ -5,7 +5,9 @@
   "name": "monprice-landing",
   "compatibility_date": "2026-11-01",
   "main": "src/worker.js",
-  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/es/", "/pt/", "/de/", "/en/"], "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/es/", "/pt/", "/de/", "/en/", "/es/b/", "/pt/b/", "/de/b/", "/en/b/", "/t"], "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  // Own analytics: Workers Analytics Engine dataset (created on first write).
+  "analytics_engine_datasets": [{ "binding": "LP", "dataset": "monprice_lp" }],
   "workers_dev": true,
   "preview_urls": false
 }

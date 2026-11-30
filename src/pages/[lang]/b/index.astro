@@ -1,7 +1,8 @@
 ---
 // Variant B: brand style of monprice.app (Inter, #C21739, laurel rating, official store badges, social proof).
 import { LANGS, T, TB, REVIEWERS } from '../../../i18n/strings.js';
-import { APP_STORE, GOOGLE_PLAY, APPHUD_LINK_B, APPHUD_PIXEL_HTML } from '../../../config.js';
+import { APP_STORE, GOOGLE_PLAY } from '../../../config.js';
+import Track from '../../../components/Track.astro';
 export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
 const { lang } = Astro.params;
 const a = T[lang];
@@ -59,7 +60,6 @@ const t = TB[lang];
     .one .badges img { height:62px; }
     .free { color:var(--mute); font-size:12px; margin:6px 0 0; }
   </style>
-  <Fragment set:html={APPHUD_PIXEL_HTML} />
 </head>
 <body>
   <main>
@@ -85,24 +85,11 @@ const t = TB[lang];
   </main>
   <div class="bar" id="bar">
     <div class="badges">
-      <a id="ios" href={APPHUD_LINK_B || APP_STORE} rel="nofollow"><img src="/media/b/app-store.webp" alt="App Store" height="54" /></a>
-      <a id="android" href={APPHUD_LINK_B || GOOGLE_PLAY} rel="nofollow"><img src="/media/b/google-play.webp" alt="Google Play" height="54" /></a>
+      <a id="ios" href={APP_STORE} data-store="ios" rel="nofollow"><img src="/media/b/app-store.webp" alt="App Store" height="54" /></a>
+      <a id="android" href={GOOGLE_PLAY} data-store="android" rel="nofollow"><img src="/media/b/google-play.webp" alt="Google Play" height="54" /></a>
     </div>
     <p class="free">{t.free}</p>
   </div>
-  <script is:inline define:vars={{ APPHUD_LINK_B }}>
-    // On a phone show only its store badge (bigger). With an Apphud Deeplink, both badges use it and pass the ad's query params on.
-    var ua = navigator.userAgent || '';
-    var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    var android = /Android/i.test(ua);
-    if (ios) document.getElementById('android').remove();
-    if (android) document.getElementById('ios').remove();
-    if (ios || android) document.getElementById('bar').classList.add('one');
-    if (APPHUD_LINK_B && location.search) {
-      document.querySelectorAll('.badges a').forEach(function (el) {
-        el.href = APPHUD_LINK_B + (APPHUD_LINK_B.indexOf('?') < 0 ? '?' : '&') + location.search.slice(1);
-      });
-    }
-  </script>
+  <Track lang={lang} variant="b" />
 </body>
 </html>
